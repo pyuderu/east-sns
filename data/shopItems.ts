@@ -84,7 +84,7 @@ export const SHOP_ITEMS: RawShopItem[] = [
   {
     id: "pin_top_6h",
     name: "上部に6時間固定",
-    description: "次に投稿する1件が、6時間のあいだタイムラインの最上部に固定表示される。",
+    description: "次に投稿する1件が、しばらくタイムラインの最上部に固定表示される。",
     price: 20,
     type: "post_modifier",
     effectValue: { kind: "pin", value: 21600 }, // 6時間
