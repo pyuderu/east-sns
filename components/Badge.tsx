@@ -35,3 +35,23 @@ export default function Badge({
   }
   return <span className={className}>{value}</span>;
 }
+
+/** 複数のバッジ（最大5個）を名前の横に並べる */
+export function Badges({
+  values,
+  size = 16,
+  className = "",
+}: {
+  values?: string[] | null;
+  size?: number;
+  className?: string;
+}) {
+  if (!values || values.length === 0) return null;
+  return (
+    <span className={`inline-flex items-center gap-1 align-middle ${className}`}>
+      {values.map((v, i) => (
+        <Badge key={`${v}-${i}`} value={v} size={size} />
+      ))}
+    </span>
+  );
+}
