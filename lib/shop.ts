@@ -107,3 +107,34 @@ if (REJECTED.length && typeof window === "undefined") {
 
 export const findItem = (id: string | null | undefined) =>
   id ? ITEMS.find((i) => i.id === id) : undefined;
+
+// ---------------------------------------------------------------
+// 複数バッジの装備（最大 MAX_BADGES 個）
+//   user:ID の eq_badges = "badge_a,badge_b,..."（装備順）
+//   旧データ互換: eq_badges が無いユーザーは、従来の eq_badge（1個）を読む。
+//   保存時は eq_badge にも先頭の1個を同期して書く（旧バージョンに戻しても壊れない）。
+// ---------------------------------------------------------------
+export const MAX_BADGES = 5;
+
+/** user ハッシュの eq_badges（新）/ eq_badge（旧）から、装備中バッジの商品idを返す（存在しないid・重複は除外） */
+export function readEquippedBadgeIds(f: { eq_badges?: string | null; eq_badge?: string | null }): string[] {
+  // eq_badges が存在すれば（空文字＝全部外した状態でも）それを優先。無ければ旧フィールド
+  const raw = f.eq_badges !== null && f.eq_badges !== undefined ? f.eq_badges : f.eq_badge ?? "";
+  const out: string[] = [];
+  for (const id of raw.split(",").map((s) => s.trim())) {
+    if (!id || out.includes(id)) continue;
+    if (findItem(id)?.type === "badge") out.push(id);
+    if (out.length >= MAX_BADGES) break;
+  }
+  return out;
+}
+
+/** 商品idの配列 → 表示用の値（画像パス or 絵文字）の配列 */
+export function badgeValuesOf(ids: string[]): string[] {
+  const out: string[] = [];
+  for (const id of ids) {
+    const it = findItem(id);
+    if (it?.type === "badge") out.push(it.effectValue);
+  }
+  return out;
+}
