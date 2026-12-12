@@ -2,13 +2,13 @@
 import { useCallback, useEffect, useState } from "react";
 import { useStore, authHeaders } from "@/components/Store";
 import AccountForm from "@/components/AccountForm";
-import Badge from "@/components/Badge";
+import { Badges } from "@/components/Badge";
 import { ITEMS } from "@/lib/shop";
 
 // 「いいね済み」はサーバーに毎回問い合わせず、端末(アカウント単位)に記録する
 type Post = {
   id: string; author: string; text: string; created: number; expires: number;
-  likes: number; total: number; badge: string; nstyle: string; pclass: string;
+  likes: number; total: number; badges: string[]; nstyle: string; pclass: string;
   pinned: number; // 固定表示の終了時刻(ms)。0 = 固定されていない
 };
 type Fx = { cls: string; until: number; name: string; by: string } | null;
@@ -225,7 +225,7 @@ export default function Home() {
               <div className="flex items-baseline justify-between text-xs">
                 <span className="tracking-wider">
                   <span className={`text-neutral-900 dark:text-white ${p.nstyle}`}>{p.author}</span>
-                  {p.badge && <Badge value={p.badge} size={16} className="ml-1.5" />}
+                  <Badges values={p.badges} size={16} className="ml-1.5" />
                   <span className="ml-3 text-neutral-400">♥ {p.total}</span>
                 </span>
                 <span className="text-neutral-400">
