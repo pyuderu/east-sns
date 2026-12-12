@@ -2,9 +2,9 @@
 import { useEffect, useState } from "react";
 import { useStore, authHeaders } from "@/components/Store";
 import AccountForm from "@/components/AccountForm";
-import Badge from "@/components/Badge";
+import { Badges } from "@/components/Badge";
 
-type Prof = { badge: string; total: number };
+type Prof = { badges: string[]; total: number };
 
 export default function Settings() {
   const { ready, accounts, active, switchTo, remove, mutes, unmute } = useStore();
@@ -17,7 +17,7 @@ export default function Settings() {
       try {
         const r = await fetch("/api/me", { headers: authHeaders(a), cache: "no-store" });
         const j = await r.json().catch(() => null);
-        if (alive && r.ok && j) setProfs((p) => ({ ...p, [a.id]: { badge: j.badge ?? "", total: Number(j.total ?? 0) } }));
+        if (alive && r.ok && j) setProfs((p) => ({ ...p, [a.id]: { badges: Array.isArray(j.badges) ? j.badges : [], total: Number(j.total ?? 0) } }));
       } catch {}
     });
     return () => { alive = false; };
@@ -35,7 +35,7 @@ export default function Settings() {
             <div key={a.id} className="flex items-center justify-between text-sm">
               <span className={active?.id === a.id ? "text-neutral-900 dark:text-white" : "text-neutral-500"}>
                 {a.id}
-                {pf?.badge && <Badge value={pf.badge} size={16} className="ml-1.5" />}
+                {pf && <Badges values={pf.badges} size={16} className="ml-1.5" />}
                 {pf && <span className="ml-3 text-xs tabular-nums text-neutral-400">♥ {pf.total}</span>}
               </span>
               <span className="flex gap-6">
