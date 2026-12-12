@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
-import { redis, describeError } from "@/lib/redis";
+import { redis, asFields, describeError } from "@/lib/redis";
 import { auth } from "@/lib/auth";
-import { findItem, SLOT_FIELD } from "@/lib/shop";
+import { findItem, SLOT_FIELD, readEquippedBadgeIds, MAX_BADGES } from "@/lib/shop";
+import { saveBadgeIds } from "@/lib/equip";
 
 export const dynamic = "force-dynamic";
 
@@ -50,6 +51,8 @@ export async function POST(req: Request) {
     let fxSec = 0;
     switch (item.type) {
       case "badge":
+        mode = "perm"; // 装備は購入後に別処理（最大5個・空きがあれば自動で装備）
+        break;
       case "name_style":
         mode = "perm";
         equipField = SLOT_FIELD[item.type]; // 買ったら自動で装備
@@ -76,7 +79,19 @@ export async function POST(req: Request) {
     );
     const [code, balance] = Array.isArray(res) ? res.map(Number) : [NaN, NaN];
 
-    if (code === 1) return NextResponse.json({ ok: true, balance });
+    if (code === 1) {
+      let equipped = false;
+      if (item.type === "badge") {
+        // 空き枠（最大5個）があれば自動で装備。満杯なら所有だけ（持ち物から付け替えられる）
+        const f = await redis.hmget(`user:${a.id}`, "eq_badge", "eq_badges");
+        const cur = readEquippedBadgeIds(asFields(f, ["eq_badge", "eq_badges"]));
+        if (!cur.includes(item.id) && cur.length < MAX_BADGES) {
+          await saveBadgeIds(a.id, [...cur, item.id]);
+          equipped = true;
+        }
+      } else if (item.type === "name_style") equipped = true;
+      return NextResponse.json({ ok: true, balance, equipped });
+    }
     if (code === 0) return fail(`いいねが足りません（所持 ${balance} / 必要 ${item.price}）`, 400, "INSUFFICIENT");
     if (code === 2) return fail("すでに所有しています", 409, "OWNED");
     return fail("購入処理の結果を解釈できませんでした", 500, "BAD_RESULT");
