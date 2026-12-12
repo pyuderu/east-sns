@@ -21,9 +21,9 @@ export type RawShopItem = {
 };
 
 export const SHOP_ITEMS: RawShopItem[] = [
-  // ================= 販売中（全7種） =================
+  // ================= 販売中（全17種） =================
 
-  // ---- バッジ（購入すると自動で装備。名前の横に画像で表示される） ----
+  // ---- バッジ（購入すると空き枠があれば自動で装備。最大5個まで同時に名前の横へ画像で表示される） ----
   {
     id: "badge_verified",
     name: "認証バッジ",
@@ -67,6 +67,97 @@ export const SHOP_ITEMS: RawShopItem[] = [
     price: 7,
     type: "badge",
     effectValue: "/badges/badge_5.png",
+    isConsumable: false,
+  },
+
+  {
+    id: "badge_crystal",
+    name: "水晶玉バッジ",
+    description: "名前の横に、紫に輝く水晶玉が付く。",
+    price: 5,
+    type: "badge",
+    effectValue: "/badges/badge_6.png",
+    isConsumable: false,
+  },
+  {
+    id: "badge_silver",
+    name: "シルバーバッジ",
+    description: "名前の横に、銀色に光る認証バッジが付く。",
+    price: 20,
+    type: "badge",
+    effectValue: "/badges/badge_7.png",
+    isConsumable: false,
+  },
+  {
+    id: "badge_gunma",
+    name: "グンマーバッジ",
+    description: "名前の横に、緑のグンマーが付く。",
+    price: 10,
+    type: "badge",
+    effectValue: "/badges/badge_8.png",
+    isConsumable: false,
+  },
+  {
+    id: "badge_tochigi",
+    name: "虹色栃木バッジ",
+    description: "名前の横に、虹色にきらめく栃木が付く。",
+    price: 10,
+    type: "badge",
+    effectValue: "/badges/badge_9.png",
+    isConsumable: false,
+  },
+  {
+    id: "badge_pretty",
+    name: "プリティバッジ",
+    description: "名前の横に、ピンクのリボン付きバッジが付く。",
+    price: 3,
+    type: "badge",
+    effectValue: "/badges/badge_10.png",
+    isConsumable: false,
+  },
+  {
+    id: "badge_winter",
+    name: "ウィンターバッジ",
+    description: "名前の横に、氷の結晶が付く。",
+    price: 5,
+    type: "badge",
+    effectValue: "/badges/badge_11.png",
+    isConsumable: false,
+  },
+  {
+    id: "badge_wreath",
+    name: "クリスマスリースバッジ",
+    description: "名前の横に、クリスマスリースが付く。",
+    price: 5,
+    type: "badge",
+    effectValue: "/badges/badge_12.png",
+    isConsumable: false,
+  },
+  {
+    id: "badge_rising_sun",
+    name: "旭日旗バッジ",
+    description: "名前の横に、旭日旗のバッジが付く。",
+    price: 11,
+    type: "badge",
+    effectValue: "/badges/badge_13.png",
+    isConsumable: false,
+  },
+  {
+    id: "badge_edo",
+    name: "江戸前バッジ",
+    description: "名前の横に、波と提灯の江戸前バッジが付く。",
+    price: 10,
+    type: "badge",
+    effectValue: "/badges/badge_14.png",
+    isConsumable: false,
+  },
+  {
+    id: "badge_fallen",
+    name: "†漆黒の堕天使†バッジ",
+    description: "名前の横に、漆黒の翼と十字架が付く。",
+    price: 66,
+    type: "badge",
+    effectValue: "/badges/badge_15.png",
     isConsumable: false,
   },
 
