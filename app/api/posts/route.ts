@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { redis, POST_TTL, MAX_POST_LIFE, COOLDOWN, asRecord, asFields, describeError } from "@/lib/redis";
 import { auth } from "@/lib/auth";
-import { ITEMS, findItem } from "@/lib/shop";
+import { ITEMS, findItem, readEquippedBadgeIds, badgeValuesOf } from "@/lib/shop";
 
 // GETはreq.urlを読むため動的。誤ってビルド時に静的化されないよう明示しておく
 export const dynamic = "force-dynamic";
@@ -83,17 +83,16 @@ export async function GET(req: Request) {
     // （投稿時点ではなく現在の装備を表示するので、買った直後から過去の投稿にも反映される）
     const authors = Array.from(new Set(live.map((x) => x.h.author)));
     const q = redis.pipeline();
-    authors.forEach((a) => q.hmget(`user:${a}`, "total_likes", "eq_badge", "eq_name_style"));
+    authors.forEach((a) => q.hmget(`user:${a}`, "total_likes", "eq_badge", "eq_badges", "eq_name_style"));
     const r = await q.exec<unknown[]>();
 
-    const prof: Record<string, { total: number; badge: string; nstyle: string }> = {};
+    const prof: Record<string, { total: number; badges: string[]; nstyle: string }> = {};
     authors.forEach((a, i) => {
-      const f = asFields(r[i], ["total_likes", "eq_badge", "eq_name_style"]);
-      const b = findItem(f.eq_badge);
+      const f = asFields(r[i], ["total_likes", "eq_badge", "eq_badges", "eq_name_style"]);
       const n = findItem(f.eq_name_style);
       prof[a] = {
         total: Number(f.total_likes ?? 0) || 0,
-        badge: b?.type === "badge" ? b.effectValue : "",
+        badges: badgeValuesOf(readEquippedBadgeIds(f)),
         nstyle: n?.type === "name_style" ? n.effectValue : "",
       };
     });
@@ -113,7 +112,8 @@ export async function GET(req: Request) {
           expires,
           likes: Number(x.h.likes ?? 0),
           total: u?.total ?? 0,
-          badge: u?.badge ?? "", // 投稿者が現在装備しているバッジ（画像パス or 絵文字）
+          badges: u?.badges ?? [], // 投稿者が現在装備しているバッジ（画像パス or 絵文字。最大5個）
+          badge: u?.badges?.[0] ?? "", // 旧クライアント互換
           nstyle: u?.nstyle ?? "", // 名前装飾のCSSクラス
           pclass: x.h.pclass ?? "", // 投稿文のCSSクラス
           pinned: pu > now ? pu : 0, // 0 = 固定されていない
@@ -168,14 +168,13 @@ export async function POST(req: Request) {
 
     // ---- ショップ効果：装備中の見た目と、使い切りアイテムの在庫を読む ----
     const [eqRaw, stockRaw] = await Promise.all([
-      redis.hmget(`user:${a.id}`, "eq_badge", "eq_name_style"),
+      redis.hmget(`user:${a.id}`, "eq_badge", "eq_badges", "eq_name_style"),
       redis.hgetall(`stock:${a.id}`),
     ]);
-    const eq = asFields(eqRaw, ["eq_badge", "eq_name_style"]);
+    const eq = asFields(eqRaw, ["eq_badge", "eq_badges", "eq_name_style"]);
     const stock = asRecord(stockRaw) ?? {};
 
-    const bItem = findItem(eq.eq_badge);
-    const badge = bItem?.type === "badge" ? bItem.effectValue : "";
+    const badge = badgeValuesOf(readEquippedBadgeIds(eq))[0] ?? ""; // 旧互換の記録用（先頭1個）
     const nItem = findItem(eq.eq_name_style);
     const nstyle = nItem?.type === "name_style" ? nItem.effectValue : "";
 
